@@ -1,0 +1,68 @@
+<?php
+
+namespace App\Form;
+
+use App\Entity\Materiel;
+use App\Entity\TypeMateriel;
+use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Bridge\Doctrine\Form\Type\EntityType;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
+use Symfony\Component\Form\Extension\Core\Type\NumberType;
+use Symfony\Component\Form\Extension\Core\Type\TextType;
+use Symfony\Component\Form\Extension\Core\Type\FileType;
+
+class MaterielType extends AbstractType
+{
+    public function buildForm(FormBuilderInterface $builder, array $options): void
+    {
+        $builder
+            ->add('nom', TextType::class, [
+                'label' => 'Nom du matériel',
+                'attr' => ['class' => 'form-control']
+            ])
+            ->add('prix', NumberType::class, [
+                'label' => 'Prix (TND)',
+                'attr' => [
+                    'class' => 'form-control',
+                    'step' => '0.01'
+                ],
+                'html5' => true
+            ])
+            ->add('etat', ChoiceType::class, [
+                'choices' => [
+                    'DISPONIBLE' => 'DISPONIBLE',
+                    'INDISPONIBLE' => 'INDISPONIBLE'
+                ],
+                'label' => 'État du matériel',
+                'attr' => ['class' => 'form-control'],
+                'placeholder' => 'Sélectionnez un état'
+            ])
+            ->add('typeMateriel', EntityType::class, [
+                'class' => TypeMateriel::class,
+                'choice_label' => 'nomm',
+                'label' => 'Type de matériel',
+                'attr' => ['class' => 'form-control']
+            ])
+            ->add('imageFile', FileType::class, [
+                'label' => 'Image du matériel',
+                'required' => false,
+                'mapped' => false, // This field is not mapped to the entity
+                'attr' => ['class' => 'form-control']
+            ])
+            // Remove or keep the imagePath field as hidden if you want
+            ->add('imagePath', TextType::class, [
+                'label' => false,
+                'required' => false,
+                'attr' => ['class' => 'd-none'] // Hide this field
+            ]);
+    }
+
+    public function configureOptions(OptionsResolver $resolver): void
+    {
+        $resolver->setDefaults([
+            'data_class' => Materiel::class,
+        ]);
+    }
+}
